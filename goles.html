@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Partido Stats PRO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0c1b2a;
+    color: white;
+    text-align: center;
+}
+
+input, button {
+    margin: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #1e90ff;
+    color: white;
+    cursor: pointer;
+}
+
+button.Regresar {
+    background: #ff1e1e;
+}
+
+li {
+    margin: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<h1>⚽ Partido Tracker PRO</h1>
+
+<!-- 🔥 FORM: Enter funciona en móvil y PC -->
+<form onsubmit="event.preventDefault(); guardar();">
+    <input type="text" id="nombre" placeholder="Nombre del jugador">
+    <input type="number" id="goles" placeholder="Goles">
+    <input type="number" id="asistencias" placeholder="Asistencias">
+    <button type="submit">Guardar</button>
+</form>
+
+<br><br>
+
+<form onsubmit="event.preventDefault(); mostrarPerfil();">
+    <input type="text" id="buscar" placeholder="Buscar jugador">
+    <button type="submit">🔍 Buscar</button>
+</form>
+
+<button onclick="graficar()">📊 Graficar goles</button>
+<button class="Regresar" onclick="location.href='index.html'">Regresar</button>
+
+<h2 id="titulo"></h2>
+<ul id="lista"></ul>
+
+<canvas id="grafica" width="300" height="200"></canvas>
+
+<script>
+let datosGlobal = JSON.parse(localStorage.getItem("partidosStats")) || [];
+let chart = null;
+
+function guardar() {
+    let nombre = document.getElementById("nombre").value.toLowerCase();
+    let goles = document.getElementById("goles").value;
+    let asistencias = document.getElementById("asistencias").value;
+
+    if (!nombre || goles === "" || asistencias === "") {
+        alert("Completa los datos");
+        return;
+    }
+
+    datosGlobal.push({
+        nombre,
+        goles: Number(goles),
+        asistencias: Number(asistencias),
+        fecha: new Date().toLocaleDateString()
+    });
+
+    localStorage.setItem("partidosStats", JSON.stringify(datosGlobal));
+    alert("Guardado");
+}
+
+function mostrarPerfil() {
+    let nombreBuscado = document.getElementById("buscar").value.toLowerCase();
+    let lista = document.getElementById("lista");
+    let titulo = document.getElementById("titulo");
+
+    lista.innerHTML = "";
+
+    let filtrados = datosGlobal
+        .map((e, index) => ({ ...e, indexReal: index }))
+        .filter(e => e.nombre === nombreBuscado);
+
+    if (filtrados.length === 0) {
+        titulo.textContent = "No encontrado";
+        return;
+    }
+
+    titulo.textContent = "⚽ " + nombreBuscado;
+
+    filtrados.forEach(e => {
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+        ⚽ ${e.goles} goles | 🎯 ${e.asistencias} asistencias | 📅 ${e.fecha}
+        <button onclick="eliminar(${e.indexReal})">Borrar🗑️</button>
+        `;
+
+        lista.appendChild(li);
+    });
+}
+
+function eliminar(indexReal) {
+    datosGlobal.splice(indexReal, 1);
+    localStorage.setItem("partidosStats", JSON.stringify(datosGlobal));
+    mostrarPerfil();
+}
+
+function graficar() {
+    let nombreBuscado = document.getElementById("buscar").value.toLowerCase();
+
+    let filtrados = datosGlobal.filter(e => e.nombre === nombreBuscado);
+
+    if (filtrados.length === 0) {
+        alert("Primero busca un jugador");
+        return;
+    }
+
+    let goles = filtrados.map(e => e.goles);
+    let fechas = filtrados.map(e => e.fecha);
+
+    let ctx = document.getElementById("grafica").getContext("2d");
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: fechas,
+            datasets: [{
+                label: "Goles por partido",
+                data: goles,
+                borderWidth: 2
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>

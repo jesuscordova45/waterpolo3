@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro Deportivo PRO</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0c1b2a;
+    color: white;
+    margin: 0;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+    font-size: 22px;
+}
+
+p {
+    opacity: 0.8;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 15px;
+    max-width: 500px;
+    margin: auto;
+}
+
+button {
+    padding: 16px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: white;
+    transition: 0.2s;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* Colores */
+.nat { background: #1e90ff; }
+.gym { background: #ff8c00; }
+.partido { background: #00c853; }
+.mvp { background: #aa00ff; }
+.waterpolo { background: #00acc1; }
+.sentadilla { background: #ff1744; }
+.banca { background: #ff5252; }
+
+/* En pantallas grandes (PC) */
+@media (min-width: 700px) {
+    .container {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<h1>🏆 Centro Deportivo PRO</h1>
+<p>Selecciona una opción</p>
+
+<div class="container">
+
+    <!-- NATACIÓN -->
+    <button class="nat" onclick="location.href='50m_libres.html'">🏊 50m Libre</button>
+    <button class="nat" onclick="location.href='50m_dorso.html'">🏊 50m Dorso</button>
+    <button class="nat" onclick="location.href='50m_pecho.html'">🏊 50m Pecho</button>
+
+    <button class="nat" onclick="location.href='100m_libres.html'">🏊 100m Libre</button>
+    <button class="nat" onclick="location.href='100m_dorso.html'">🏊 100m Dorso</button>
+    <button class="nat" onclick="location.href='100m_pecho.html'">🏊 100m Pecho</button>
+
+    <button class="nat" onclick="location.href='200m_libres.html'">🏊 200m Libre</button>
+    <button class="nat" onclick="location.href='200m_dorso.html'">🏊 200m Dorso</button>
+    <button class="nat" onclick="location.href='200m_pecho.html'">🏊 200m Pecho</button>
+
+    <!-- GYM -->
+    <button class="gym" onclick="location.href='peso_max_sentadilla.html'">🏋️ Sentadilla 1RM</button>
+    <button class="gym" onclick="location.href='peso_max_presbanca.html'">🏋️ Press de Banca 1RM</button>
+
+    <!-- PARTIDO -->
+    <button class="partido" onclick="location.href='goles.html'">⚽Goles</button>
+    <button class="mvp" onclick="location.href='mvp.html'">🏆 MVP Automático</button>
+
+    <!-- WATERPOLO -->
+    <button class="waterpolo" onclick="location.href='atajadas.html'">🧤 Portero Waterpolo</button>
+
+</div>
+
+</body>
+</html>

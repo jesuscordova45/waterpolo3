@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>MVP Automático PRO</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0c1b2a;
+    color: white;
+    text-align: center;
+}
+
+input, button {
+    margin: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #1e90ff;
+    color: white;
+    cursor: pointer;
+}
+
+li {
+    margin: 10px;
+}
+button.Regresar {
+    background: #ff1e1e;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🏆 MVP Automático PRO</h1>
+
+<form onsubmit="event.preventDefault(); guardar();">
+    <input type="text" id="nombre" placeholder="Jugador">
+    <input type="number" id="goles" placeholder="Goles">
+    <input type="number" id="asistencias" placeholder="Asistencias">
+    <button type="submit">Agregar</button>
+</form>
+
+<br>
+
+<button onclick="calcularMVP()">🏆 Calcular MVP</button>
+<button class="Regresar" onclick="location.href='index.html'">Regresar</button>
+
+<h2 id="mvp"></h2>
+
+<ul id="lista"></ul>
+
+<script>
+let datos = JSON.parse(localStorage.getItem("mvpPartido")) || [];
+
+function guardar() {
+    let nombre = document.getElementById("nombre").value.toLowerCase();
+    let goles = Number(document.getElementById("goles").value);
+    let asistencias = Number(document.getElementById("asistencias").value);
+
+    if (!nombre) return alert("Falta nombre");
+
+    let puntos = (goles * 4) + (asistencias * 2);
+
+    datos.push({
+        nombre,
+        goles,
+        asistencias,
+        puntos
+    });
+
+    localStorage.setItem("mvpPartido", JSON.stringify(datos));
+    mostrar();
+}
+
+function mostrar() {
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    datos.forEach((j, i) => {
+        let li = document.createElement("li");
+        li.innerHTML = `
+        ⚽ ${j.nombre} | G:${j.goles} | A:${j.asistencias} | ⭐ ${j.puntos} pts
+        <button onclick="eliminar(${i})">Borrar🗑️</button>
+        `;
+        lista.appendChild(li);
+    });
+}
+
+function eliminar(i) {
+    datos.splice(i, 1);
+    localStorage.setItem("mvpPartido", JSON.stringify(datos));
+    mostrar();
+}
+
+function calcularMVP() {
+    if (datos.length === 0) return;
+
+    let mvp = datos.reduce((max, j) => j.puntos > max.puntos ? j : max);
+
+    document.getElementById("mvp").innerText =
+        "🏆 MVP: " + mvp.nombre.toUpperCase() +
+        " (" + mvp.puntos + " puntos)";
+}
+
+mostrar();
+</script>
+
+</body>
+</html>

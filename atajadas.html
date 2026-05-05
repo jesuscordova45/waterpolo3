@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Portero Waterpolo PRO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0c1b2a;
+    color: white;
+    text-align: center;
+}
+
+input, button {
+    margin: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #1e90ff;
+    color: white;
+    cursor: pointer;
+}
+
+button.Regresar {
+    background: #ff1e1e;
+}
+
+li {
+    margin: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🧤 Portero Waterpolo PRO</h1>
+
+<!-- 🔥 FORM -->
+<form onsubmit="event.preventDefault(); guardar();">
+    <input type="text" id="nombre" placeholder="Nombre del portero">
+    <input type="number" id="atajadas" placeholder="Atajadas">
+    <input type="number" id="goles" placeholder="Goles recibidos">
+    <button type="submit">Guardar</button>
+</form>
+
+<br><br>
+
+<form onsubmit="event.preventDefault(); mostrarPerfil();">
+    <input type="text" id="buscar" placeholder="Buscar portero">
+    <button type="submit">🔍 Buscar</button>
+</form>
+
+<button onclick="graficar()">📊 Graficar atajadas</button>
+<button class="Regresar" onclick="location.href='index.html'">Regresar</button>
+
+<h2 id="titulo"></h2>
+<ul id="lista"></ul>
+
+<canvas id="grafica" width="300" height="200"></canvas>
+
+<script>
+let datosGlobal = JSON.parse(localStorage.getItem("waterpoloGoalkeeper")) || [];
+let chart = null;
+
+function guardar() {
+    let nombre = document.getElementById("nombre").value.toLowerCase();
+    let atajadas = document.getElementById("atajadas").value;
+    let goles = document.getElementById("goles").value;
+
+    if (!nombre || atajadas === "" || goles === "") {
+        alert("Completa los datos");
+        return;
+    }
+
+    let at = Number(atajadas);
+    let gl = Number(goles);
+
+    let efectividad = at + gl > 0 ? ((at / (at + gl)) * 100).toFixed(1) : 0;
+
+    datosGlobal.push({
+        nombre,
+        atajadas: at,
+        goles: gl,
+        efectividad,
+        fecha: new Date().toLocaleDateString()
+    });
+
+    localStorage.setItem("waterpoloGoalkeeper", JSON.stringify(datosGlobal));
+    alert("Guardado");
+}
+
+function mostrarPerfil() {
+    let nombreBuscado = document.getElementById("buscar").value.toLowerCase();
+    let lista = document.getElementById("lista");
+    let titulo = document.getElementById("titulo");
+
+    lista.innerHTML = "";
+
+    let filtrados = datosGlobal
+        .map((e, index) => ({ ...e, indexReal: index }))
+        .filter(e => e.nombre === nombreBuscado);
+
+    if (filtrados.length === 0) {
+        titulo.textContent = "No encontrado";
+        return;
+    }
+
+    titulo.textContent = "🧤 " + nombreBuscado;
+
+    filtrados.forEach(e => {
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+        🧤 ${e.atajadas} atajadas | ❌ ${e.goles} goles | 📊 ${e.efectividad}% | 📅 ${e.fecha}
+        <button onclick="eliminar(${e.indexReal})">Borrar🗑️</button>
+        `;
+
+        lista.appendChild(li);
+    });
+}
+
+function eliminar(indexReal) {
+    datosGlobal.splice(indexReal, 1);
+    localStorage.setItem("waterpoloGoalkeeper", JSON.stringify(datosGlobal));
+    mostrarPerfil();
+}
+
+function graficar() {
+    let nombreBuscado = document.getElementById("buscar").value.toLowerCase();
+
+    let filtrados = datosGlobal.filter(e => e.nombre === nombreBuscado);
+
+    if (filtrados.length === 0) {
+        alert("Primero busca un portero");
+        return;
+    }
+
+    let atajadas = filtrados.map(e => e.atajadas);
+    let fechas = filtrados.map(e => e.fecha);
+
+    let ctx = document.getElementById("grafica").getContext("2d");
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: fechas,
+            datasets: [{
+                label: "Atajadas",
+                data: atajadas,
+                borderWidth: 2
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>

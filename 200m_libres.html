@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>200m Libre Pro</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0c1b2a;
+    color: white;
+    margin: 0;
+    text-align: center;
+}
+
+h1 {
+    font-size: 22px;
+    margin-top: 15px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 15px;
+}
+
+input {
+    width: 90%;
+    padding: 14px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+}
+
+button {
+    width: 95%;
+    padding: 14px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    background: #1e90ff;
+    color: white;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button.Regresar {
+    background: #ff1e1e;
+}
+
+ul {
+    padding: 0;
+}
+
+li {
+    list-style: none;
+    background: rgba(255,255,255,0.05);
+    margin: 8px;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+canvas {
+    width: 95% !important;
+    height: auto !important;
+}
+</style>
+
+</head>
+<body>
+
+<h1>🏊‍♂️ 200m Libre Tracker PRO</h1>
+
+<div class="container">
+
+<!-- 🔥 FORM -->
+<form onsubmit="event.preventDefault(); guardar();">
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="number" id="tiempo" placeholder="Tiempo (segundos)">
+    <button type="submit">Guardar</button>
+</form>
+
+<form onsubmit="event.preventDefault(); mostrarPerfil();">
+    <input type="text" id="buscar" placeholder="Buscar por nombre">
+    <button type="submit">🔍 Buscar</button>
+</form>
+
+<button onclick="graficar()">📊 Graficar</button>
+<button class="Regresar" onclick="location.href='index.html'">Regresar</button>
+
+<h2 id="titulo"></h2>
+<ul id="lista"></ul>
+
+<canvas id="grafica"></canvas>
+
+</div>
+
+<script>
+let datosGlobal = JSON.parse(localStorage.getItem("registros200Libre")) || [];
+let chart = null;
+
+function guardar() {
+    let nombre = document.getElementById("nombre").value.toLowerCase();
+    let tiempo = document.getElementById("tiempo").value;
+
+    if (!nombre || !tiempo) {
+        alert("Completa los datos");
+        return;
+    }
+
+    datosGlobal.push({
+        nombre,
+        tiempo: Number(tiempo),
+        fecha: new Date().toLocaleDateString()
+    });
+
+    localStorage.setItem("registros200Libre", JSON.stringify(datosGlobal));
+    alert("Guardado");
+}
+
+function mostrarPerfil() {
+    let nombreBuscado = document.getElementById("buscar").value.toLowerCase();
+    let lista = document.getElementById("lista");
+    let titulo = document.getElementById("titulo");
+
+    lista.innerHTML = "";
+
+    let filtrados = datosGlobal
+        .map((e, index) => ({ ...e, indexReal: index }))
+        .filter(e => e.nombre === nombreBuscado);
+
+    if (filtrados.length === 0) {
+        titulo.textContent = "No encontrado";
+        return;
+    }
+
+    titulo.textContent = "👤 " + nombreBuscado;
+
+    filtrados.forEach(e => {
+        let li = document.createElement("li");
+
+        li.innerHTML = `
+        ⏱ ${e.tiempo}s | 📅 ${e.fecha}
+        <button onclick="eliminar(${e.indexReal})">Borrar🗑️</button>
+        `;
+
+        lista.appendChild(li);
+    });
+}
+
+function eliminar(indexReal) {
+    datosGlobal.splice(indexReal, 1);
+    localStorage.setItem("registros200Libre", JSON.stringify(datosGlobal));
+    mostrarPerfil();
+}
+
+function graficar() {
+    let nombreBuscado = document.getElementById("buscar").value.toLowerCase();
+
+    let filtrados = datosGlobal.filter(e => e.nombre === nombreBuscado);
+
+    if (filtrados.length === 0) {
+        alert("Primero busca un nadador");
+        return;
+    }
+
+    let tiempos = filtrados.map(e => e.tiempo);
+    let fechas = filtrados.map(e => e.fecha);
+
+    let ctx = document.getElementById("grafica").getContext("2d");
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: fechas,
+            datasets: [{
+                label: "Tiempo (s)",
+                data: tiempos,
+                borderWidth: 2
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
